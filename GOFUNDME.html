@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrowdFund</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f2f2f2;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+background:#0066ff;
+color:white;
+padding:15px;
+}
+
+.hero{
+padding:40px;
+text-align:center;
+background:white;
+}
+
+#campaigns{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+button{
+background:#0066ff;
+color:white;
+border:none;
+padding:10px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.form{
+display:none;
+padding:20px;
+background:white;
+margin:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>CrowdFund</h1>
+<button onclick="showCampaignForm()">Start Campaign</button>
+</header>
+
+<section class="hero">
+<h2>Support Causes That Matter</h2>
+</section>
+
+<div id="campaigns"></div>
+
+<div id="campaignForm" class="form">
+
+<input id="title" placeholder="Campaign Title">
+<input id="goal" placeholder="Goal Amount">
+<textarea id="description" placeholder="Description"></textarea>
+
+<button onclick="createCampaign()">Create</button>
+
+</div>
+
+<script>
+
+const API="http://localhost:3000";
+
+function showCampaignForm(){
+document.getElementById("campaignForm").style.display="block";
+}
+
+async function createCampaign(){
+
+const title=document.getElementById("title").value;
+const goal=document.getElementById("goal").value;
+const description=document.getElementById("description").value;
+
+await fetch(API+"/campaign",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({title,goal,description})
+});
+
+loadCampaigns();
+}
+
+async function loadCampaigns(){
+
+const res=await fetch(API+"/campaigns");
+const campaigns=await res.json();
+
+const container=document.getElementById("campaigns");
+
+container.innerHTML="";
+
+campaigns.forEach(c=>{
+
+container.innerHTML+=`
+
+<div class="card">
+
+<h3>${c.title}</h3>
+
+<p>${c.description}</p>
+
+<p>Goal: ₦${c.goal}</p>
+
+<button onclick="donate('${c._id}')">Donate</button>
+
+<button onclick="withdraw('${c._id}')">Withdraw</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+async function donate(id){
+
+let amount=prompt("Enter amount");
+
+await fetch(API+"/donate",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({id,amount})
+});
+
+alert("Donation successful");
+
+}
+
+async function withdraw(id){
+
+let account=prompt("Account Number");
+let bank=prompt("Bank Code");
+let amount=prompt("Amount");
+
+await fetch(API+"/withdraw",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({id,account,bank,amount})
+});
+
+alert("Withdrawal request sent");
+
+}
+
+loadCampaigns();
+
+</script>
+
+</body>
+</html>
